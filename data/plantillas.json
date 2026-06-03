@@ -1,0 +1,42 @@
+[
+  {
+    "id": "plantilla-001",
+    "nombre": "Informe Ambiental",
+    "descripcion": "Plantilla para informes ambientales",
+    "proyectos": ["proyecto-1", "proyecto-2"],
+    "portada": {
+      "logoUrl": "assets/img/logo.svg",
+      "imagenPrincipalUrl": "",
+      "cliente": "",
+      "autor": "",
+      "institucion": "",
+      "textoLibre": "Reporte ambiental del proyecto"
+    },
+    "secciones": [
+      { "id": "sec1", "tipo": "texto", "titulo": "Introducción" },
+      { "id": "sec2", "tipo": "tabla", "titulo": "Resultados" },
+      { "id": "sec3", "tipo": "imagen", "titulo": "Evidencias" },
+      { "id": "sec4", "tipo": "bibliografia", "titulo": "Bibliografía" }
+    ]
+  },
+  {
+    "id": "plantilla-002",
+    "nombre": "Informe de Supervisión",
+    "descripcion": "Plantilla para evaluación técnica y cronograma",
+    "proyectos": ["proyecto-1"],
+    "portada": {
+      "logoUrl": "assets/img/logo.svg",
+      "imagenPrincipalUrl": "",
+      "cliente": "",
+      "autor": "",
+      "institucion": "",
+      "textoLibre": "Informe de supervisión"
+    },
+    "secciones": [
+      { "id": "sec1", "tipo": "texto", "titulo": "Objetivo" },
+      { "id": "sec2", "tipo": "lista", "titulo": "Resumen de hallazgos" },
+      { "id": "sec3", "tipo": "subtitulo", "titulo": "Conclusiones" },
+      { "id": "sec4", "tipo": "firma", "titulo": "Firma" }
+    ]
+  }
+]

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Ecoplan</title>
+  <meta name="description" content="Acceso al panel de gestión de informes técnicos." />
+  <script src="assets/js/themeManager.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body class="auth-page">
+  <div class="auth-grid">
+    <div class="auth-hero">
+      <span class="hero-badge">Acceso corporativo</span>
+      <h2>Bienvenido a Ecoplan</h2>
+      <p>Inicia sesión para acceder a tu panel de control y gestionar proyectos, plantillas e informes en un entorno profesional.</p>
+      <div class="hero-badges">
+        <span class="hero-badge">Interfaz clara</span>
+        <span class="hero-badge">Tema claro/oscuro</span>
+        <span class="hero-badge">Flujo optimizado</span>
+      </div>
+    </div>
+    <div class="auth-card shadow-sm">
+      <div class="brand-box">
+        <img src="assets/img/logo.svg" alt="Ecoplan" class="brand-logo" />
+        <div>
+          <h3>Ecoplan</h3>
+          <p>Gestiona tu equipo y tus informes</p>
+        </div>
+      </div>
+      <form id="loginForm" class="needs-validation" novalidate>
+        <div class="mb-3">
+          <label for="usuario" class="form-label">Usuario</label>
+          <input type="text" id="usuario" class="form-control" required />
+          <div class="invalid-feedback">Ingrese su usuario.</div>
+        </div>
+        <div class="mb-3">
+          <label for="password" class="form-label">Contraseña</label>
+          <input type="password" id="password" class="form-control" required />
+          <div class="invalid-feedback">Ingrese su contraseña.</div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Iniciar sesión</button>
+      </form>
+      <div class="mt-4 text-center text-muted small">
+        Usuario de prueba: <strong>admin / admin123</strong>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/storage.js" defer></script>
+  <script src="assets/js/auth.js" defer></script>
+</body>
+</html>

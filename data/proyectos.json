@@ -1,0 +1,24 @@
+[
+  {
+    "id": "proyecto-1",
+    "nombre": "Proyecto Central",
+    "descripcion": "Proyecto principal de infraestructura",
+    "cliente": "Cliente A",
+    "ubicacion": "Zona Centro",
+    "fechaInicio": "2026-06-01",
+    "fechaFin": "2026-12-31",
+    "estado": "Activo",
+    "responsable": "Coordinador A"
+  },
+  {
+    "id": "proyecto-2",
+    "nombre": "Proyecto Norte",
+    "descripcion": "Proyecto de supervisión ambiental",
+    "cliente": "Cliente B",
+    "ubicacion": "Zona Norte",
+    "fechaInicio": "2026-03-15",
+    "fechaFin": "2026-10-15",
+    "estado": "Activo",
+    "responsable": "Coordinador B"
+  }
+]

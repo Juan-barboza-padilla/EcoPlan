@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - Ecoplan</title>
+  <meta name="description" content="Panel de control del sistema de informes técnicos." />
+  <script src="assets/js/themeManager.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body class="app-shell">
+  <div class="app-sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="assets/img/logo.svg" alt="Ecoplan" class="brand-icon" />
+      <div>
+        <h2>Ecoplan</h2>
+        <small>Gestión técnica</small>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#dashboard" class="nav-link active" data-target="dashboard"><span class="nav-icon">📊</span><span class="label">Dashboard</span></a>
+      <a href="#proyectos" class="nav-link" data-target="proyectos"><span class="nav-icon">🗂️</span><span class="label">Proyectos</span></a>
+      <a href="#plantillas" class="nav-link" data-target="plantillas"><span class="nav-icon">📄</span><span class="label">Plantillas</span></a>
+      <a href="#informes" class="nav-link" data-target="informes"><span class="nav-icon">📝</span><span class="label">Informes</span></a>
+      <a href="#equipo" class="nav-link admin-only" data-target="equipo"><span class="nav-icon">👥</span><span class="label">Equipo</span></a>
+      <a href="#configuracion" class="nav-link admin-only" data-target="configuracion"><span class="nav-icon">⚙️</span><span class="label">Configuración</span></a>
+    </nav>
+  </div>
+  <div class="app-main">
+    <header class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-secondary btn-icon" id="toggleSidebar">☰</button>
+        <div>
+          <span class="text-uppercase text-muted">Panel de control</span>
+          <h1 class="h5 mb-0">Visión general</h1>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary" id="toggleTheme">Modo oscuro</button>
+        <div class="dropdown">
+          <button class="btn btn-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="userMenuBtn">Usuario</button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><span class="dropdown-item-text" id="userRole"></span></li>
+            <li><hr class="dropdown-divider" /></li>
+            <li><button class="dropdown-item text-danger" id="logoutBtn">Cerrar sesión</button></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+    <main class="app-content">
+      <section id="dashboard" class="module-section active">
+        <div class="section-header">
+          <div>
+            <h2>Dashboard</h2>
+            <p>Resumen ejecutivo de informes, plantillas y proyectos.</p>
+          </div>
+        </div>
+        <div class="row g-3 mb-4" id="dashboardCards"></div>
+        <div class="row gy-4">
+          <div class="col-lg-6">
+            <div class="card">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <h5 class="mb-1">Estado de informes</h5>
+                  <p class="text-muted mb-0">Visualiza el avance general.</p>
+                </div>
+                <span class="badge bg-primary-soft text-primary">Actualizado</span>
+              </div>
+              <canvas id="statusChart" height="250"></canvas>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="card">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <h5 class="mb-1">Informes recientes</h5>
+                  <p class="text-muted mb-0">Últimas solicitudes y actualizaciones.</p>
+                </div>
+                <span class="badge bg-success-soft text-success">Top 5</span>
+              </div>
+              <ul class="list-group list-group-flush" id="recentReports"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="proyectos" class="module-section">
+        <div class="section-header">
+          <div>
+            <h2>Proyectos</h2>
+            <p>Administración de proyectos y su asignación a plantillas.</p>
+          </div>
+          <button class="btn btn-primary" id="openProyectoForm">Nuevo proyecto</button>
+        </div>
+        <div class="card mb-3">
+          <div class="input-group">
+            <span class="input-group-text">Buscar</span>
+            <input id="searchProyectos" type="search" class="form-control" placeholder="Buscar por nombre, cliente, ubicación o responsable" />
+          </div>
+          <div class="table-responsive mt-3"><table class="table table-hover" id="proyectosTable"><thead><tr><th>Nombre</th><th>Cliente</th><th>Ubicación</th><th>Estado</th><th>Responsable</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </section>
+      <section id="plantillas" class="module-section">
+        <div class="section-header">
+          <div>
+            <h2>Plantillas</h2>
+            <p>Gestión de plantillas de informes y diseño de secciones.</p>
+          </div>
+          <button class="btn btn-primary" id="openTemplateForm">Nueva plantilla</button>
+        </div>
+        <div class="card mb-3">
+          <div class="row gy-3">
+            <div class="col-md-4"><label class="form-label">Buscar plantilla</label><input id="searchTemplates" type="search" class="form-control" placeholder="Buscar por nombre o descripción" /></div>
+            <div class="col-md-4"><label class="form-label">Importar JSON</label><input id="importTemplateFile" type="file" accept="application/json" class="form-control" /></div>
+          </div>
+        </div>
+        <div id="templatesList" class="row g-3"></div>
+      </section>
+      <section id="informes" class="module-section">
+        <div class="section-header">
+          <div>
+            <h2>Informes</h2>
+            <p>Solicitudes de informe, asignación y estado por proyecto.</p>
+          </div>
+          <button class="btn btn-primary admin-only" id="openReportForm">Crear solicitud</button>
+        </div>
+        <div class="card mb-3">
+          <div class="row gy-3">
+            <div class="col-md-3"><label class="form-label">Buscar informe</label><input id="searchReports" type="search" class="form-control" placeholder="Buscar por nombre, proyecto o responsable" /></div>
+            <div class="col-md-2"><label class="form-label">Estado</label><select id="filterReportStatus" class="form-select"><option value="all">Todos</option><option value="Sin Iniciar">Sin Iniciar</option><option value="En Proceso">En Proceso</option><option value="Completado">Completado</option></select></div>
+            <div class="col-md-2"><label class="form-label">Proyecto</label><select id="filterReportProject" class="form-select"><option value="all">Todos</option></select></div>
+            <div class="col-md-3"><label class="form-label">Plantilla</label><select id="filterReportTemplate" class="form-select"><option value="all">Todas</option></select></div>
+            <div class="col-md-2"><label class="form-label">Responsable</label><select id="filterReportAssigned" class="form-select"><option value="all">Todos</option></select></div>
+          </div>
+        </div>
+        <div class="table-responsive"><table class="table table-hover" id="reportsTable"><thead><tr><th>Nombre</th><th>Proyecto</th><th>Plantilla</th><th>Responsable</th><th>Estado</th><th>Creado</th><th>Actualizado</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
+      </section>
+      <section id="equipo" class="module-section">
+        <div class="section-header">
+          <div>
+            <h2>Equipo</h2>
+            <p>Gestión de usuarios y roles configurables.</p>
+          </div>
+          <button class="btn btn-primary" id="openUserForm">Nuevo usuario</button>
+        </div>
+        <div class="row gy-4 mb-3">
+          <div class="col-lg-6"><div class="card"><h5>Usuarios</h5><div class="row gy-3"><div class="col-md-6"><label class="form-label">Buscar usuario</label><input id="searchUsers" type="search" class="form-control" placeholder="Buscar por nombre o usuario" /></div><div class="col-md-6"><label class="form-label">Rol</label><select id="filterUserRole" class="form-select"><option value="all">Todos</option></select></div></div></div></div>
+          <div class="col-lg-6"><div class="card"><h5>Roles</h5><button class="btn btn-sm btn-outline-primary mb-3" id="openRoleForm">Nuevo rol</button><div class="table-responsive"><table class="table table-hover" id="rolesTable"><thead><tr><th>Nombre</th><th>Descripción</th><th>Permisos</th><th>Acciones</th></tr></thead><tbody></tbody></table></div></div></div>
+        </div>
+        <div class="table-responsive"><table class="table table-hover" id="usersTable"><thead><tr><th>Nombre</th><th>Email</th><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
+      </section>
+      <section id="configuracion" class="module-section">
+        <div class="section-header">
+          <div>
+            <h2>Configuración</h2>
+            <p>Ajustes generales y respaldo del sistema.</p>
+          </div>
+        </div>
+        <div class="row gy-4">
+          <div class="col-lg-6"><div class="card"><h5>General</h5><div class="mb-3"><label class="form-label">Nombre del sistema</label><input id="configSystemName" type="text" class="form-control" /></div><div class="mb-3"><label class="form-label">Color primario</label><input id="configPrimaryColor" type="color" class="form-control form-control-color" value="#0d6efd" /></div><div class="mb-3"><label class="form-label">Logo</label><input id="configLogo" type="text" class="form-control" placeholder="URL o path del logo" /></div><button class="btn btn-success" id="saveSettingsBtn">Guardar ajustes</button></div></div>
+          <div class="col-lg-6"><div class="card"><h5>Notificaciones</h5><p>Configuración de correo para Office 365.</p><div class="mb-3"><label class="form-label">Servidor SMTP</label><input id="configSmtpHost" type="text" class="form-control" placeholder="smtp.office365.com" /></div><div class="mb-3"><label class="form-label">Puerto SMTP</label><input id="configSmtpPort" type="number" class="form-control" value="587" /></div><div class="mb-3"><label class="form-label">Usuario SMTP</label><input id="configSmtpUser" type="text" class="form-control" /></div><div class="mb-3"><label class="form-label">Contraseña SMTP</label><input id="configSmtpPass" type="password" class="form-control" /></div><div class="mb-3"><label class="form-label">Remitente</label><input id="configEmailSender" type="email" class="form-control" placeholder="no-reply@dominio.com" /></div></div></div>
+          <div class="col-lg-12"><div class="card"><h5>Respaldo</h5><p>Exporta o importa un respaldo completo del sistema.</p><button class="btn btn-outline-primary mb-3" id="exportBackupBtn">Exportar respaldo</button><input id="importBackupFile" type="file" accept="application/json" class="form-control" /></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.4.0/docx.bundled.js"></script>
+  <script src="assets/js/storage.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/dashboard.js" defer></script>
+  <script src="assets/js/proyectos.js" defer></script>
+  <script src="assets/js/plantillas.js" defer></script>
+  <script src="assets/js/informes.js" defer></script>
+  <script src="assets/js/equipo.js" defer></script>
+  <script src="assets/js/configuracion.js" defer></script>
+</body>
+</html>
