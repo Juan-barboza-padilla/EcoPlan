@@ -22,12 +22,12 @@
       </div>
     </div>
     <nav class="sidebar-nav">
-      <a href="#dashboard" class="nav-link active" data-target="dashboard"><span class="nav-icon">📊</span><span class="label">Dashboard</span></a>
-      <a href="#proyectos" class="nav-link" data-target="proyectos"><span class="nav-icon">🗂️</span><span class="label">Proyectos</span></a>
-      <a href="#plantillas" class="nav-link" data-target="plantillas"><span class="nav-icon">📄</span><span class="label">Plantillas</span></a>
-      <a href="#informes" class="nav-link" data-target="informes"><span class="nav-icon">📝</span><span class="label">Informes</span></a>
-      <a href="#equipo" class="nav-link admin-only" data-target="equipo"><span class="nav-icon">👥</span><span class="label">Equipo</span></a>
-      <a href="#configuracion" class="nav-link admin-only" data-target="configuracion"><span class="nav-icon">⚙️</span><span class="label">Configuración</span></a>
+      <a href="#dashboard" class="nav-link active" data-target="dashboard" data-permission="accederDashboard"><span class="nav-icon">📊</span><span class="label">Dashboard</span></a>
+      <a href="#proyectos" class="nav-link" data-target="proyectos" data-permission="accederProyectos"><span class="nav-icon">🗂️</span><span class="label">Proyectos</span></a>
+      <a href="#plantillas" class="nav-link" data-target="plantillas" data-permission="accederPlantillas"><span class="nav-icon">📄</span><span class="label">Plantillas</span></a>
+      <a href="#informes" class="nav-link" data-target="informes" data-permission="accederInformes"><span class="nav-icon">📝</span><span class="label">Informes</span></a>
+      <a href="#equipo" class="nav-link" data-target="equipo" data-permission="accederEquipo"><span class="nav-icon">👥</span><span class="label">Equipo</span></a>
+      <a href="#configuracion" class="nav-link" data-target="configuracion" data-permission="accederConfiguracion"><span class="nav-icon">⚙️</span><span class="label">Configuración</span></a>
     </nav>
   </div>
   <div class="app-main">
@@ -125,18 +125,17 @@
             <h2>Informes</h2>
             <p>Solicitudes de informe, asignación y estado por proyecto.</p>
           </div>
-          <button class="btn btn-primary admin-only" id="openReportForm">Crear solicitud</button>
+          <button class="btn btn-primary admin-only" id="openReportForm">Crear informe</button>
         </div>
         <div class="card mb-3">
           <div class="row gy-3">
-            <div class="col-md-3"><label class="form-label">Buscar informe</label><input id="searchReports" type="search" class="form-control" placeholder="Buscar por nombre, proyecto o responsable" /></div>
+            <div class="col-md-3"><label class="form-label">Buscar informe</label><input id="searchReports" type="search" class="form-control" placeholder="Buscar por nombre, proyecto o plantilla" /></div>
             <div class="col-md-2"><label class="form-label">Estado</label><select id="filterReportStatus" class="form-select"><option value="all">Todos</option><option value="Sin Iniciar">Sin Iniciar</option><option value="En Proceso">En Proceso</option><option value="Completado">Completado</option></select></div>
             <div class="col-md-2"><label class="form-label">Proyecto</label><select id="filterReportProject" class="form-select"><option value="all">Todos</option></select></div>
             <div class="col-md-3"><label class="form-label">Plantilla</label><select id="filterReportTemplate" class="form-select"><option value="all">Todas</option></select></div>
-            <div class="col-md-2"><label class="form-label">Responsable</label><select id="filterReportAssigned" class="form-select"><option value="all">Todos</option></select></div>
           </div>
         </div>
-        <div class="table-responsive"><table class="table table-hover" id="reportsTable"><thead><tr><th>Nombre</th><th>Proyecto</th><th>Plantilla</th><th>Responsable</th><th>Estado</th><th>Creado</th><th>Actualizado</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
+        <div class="table-responsive"><table class="table table-hover" id="reportsTable"><thead><tr><th>Nombre</th><th>Proyecto</th><th>Plantilla</th><th>Estado</th><th>Creado</th><th>Actualizado</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>
       </section>
       <section id="equipo" class="module-section">
         <div class="section-header">
@@ -168,11 +167,12 @@
     </main>
   </div>
   <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+  <script src="assets/lib/docx.bundled.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.4.0/docx.bundled.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="assets/js/storage.js" defer></script>
   <script src="assets/js/app.js" defer></script>
   <script src="assets/js/dashboard.js" defer></script>

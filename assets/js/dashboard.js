@@ -1,7 +1,20 @@
+function getVisibleInformesForSession() {
+  const informes = getData(STORAGE_KEYS.informes);
+  const session = getSession();
+  if (!session) return [];
+  if (session.rol === 'admin') return informes;
+  const plantillas = getData(STORAGE_KEYS.plantillas);
+  const templateRoleById = Object.fromEntries(plantillas.map((p) => [p.id, p.rolAsignado || '']));
+  return informes.filter((informe) => {
+    const templateRole = templateRoleById[informe.plantillaId] || '';
+    return !!templateRole && templateRole === session.rol;
+  });
+}
+
 function buildDashboardCards() {
   const cardsContainer = document.getElementById('dashboardCards');
   if (!cardsContainer) return;
-  const informes = getData(STORAGE_KEYS.informes);
+  const informes = getVisibleInformesForSession();
   const plantillas = getData(STORAGE_KEYS.plantillas);
   const proyectos = getData(STORAGE_KEYS.proyectos);
   const totals = {
@@ -25,7 +38,7 @@ function buildDashboardCards() {
 function buildRecentReports() {
   const list = document.getElementById('recentReports');
   if (!list) return;
-  const informes = getData(STORAGE_KEYS.informes)
+  const informes = getVisibleInformesForSession()
     .slice()
     .sort((a, b) => new Date(b.actualizado || b.creacion) - new Date(a.actualizado || a.creacion))
     .slice(0, 5);
@@ -35,7 +48,7 @@ function buildRecentReports() {
 function buildStatusChart() {
   const ctx = document.getElementById('statusChart');
   if (!ctx) return;
-  const informes = getData(STORAGE_KEYS.informes);
+  const informes = getVisibleInformesForSession();
   const counts = {
     sinIniciar: informes.filter((item) => item.estado === 'Sin Iniciar').length,
     enProceso: informes.filter((item) => item.estado === 'En Proceso').length,

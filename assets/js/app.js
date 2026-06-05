@@ -17,14 +17,19 @@ function requireAuth() {
 }
 
 function switchSection(targetId) {
+  const link = Array.from(sectionLinks).find((l) => l.dataset.target === targetId);
+  if (link && link.dataset.permission && link.classList.contains('d-none')) {
+    return;
+  }
   sections.forEach((section) => section.classList.toggle('active', section.id === targetId));
-  sectionLinks.forEach((link) => link.classList.toggle('active', link.dataset.target === targetId));
+  sectionLinks.forEach((l) => l.classList.toggle('active', l.dataset.target === targetId));
 }
 
 function initNavigation() {
   sectionLinks.forEach((link) => {
     link.addEventListener('click', (event) => {
       event.preventDefault();
+      if (link.classList.contains('d-none')) return;
       const target = link.dataset.target;
       if (target) switchSection(target);
     });
@@ -54,11 +59,28 @@ function initLogout() {
   });
 }
 
+function getSessionPermissions(session) {
+  const roles = getData(STORAGE_KEYS.roles) || [];
+  const role = roles.find((r) => r.nombre === session.rol);
+  return (role && role.permisos) ? role.permisos : {};
+}
+
 function setupAdminControls(session) {
-  const adminOnly = document.querySelectorAll('.admin-only');
-  adminOnly.forEach((item) => {
-    item.style.display = session.rol === 'admin' ? 'block' : 'none';
+  const permisos = getSessionPermissions(session);
+  sectionLinks.forEach((link) => {
+    const key = link.dataset.permission;
+    if (!key) return;
+    const allowed = permisos[key] === true;
+    link.classList.toggle('d-none', !allowed);
   });
+  document.querySelectorAll('.admin-only').forEach((item) => {
+    item.style.display = session.rol === 'admin' ? '' : 'none';
+  });
+}
+
+function firstAllowedSection() {
+  const link = Array.from(sectionLinks).find((l) => l.dataset.permission && !l.classList.contains('d-none'));
+  return link ? link.dataset.target : null;
 }
 
 function initApp() {
@@ -74,14 +96,19 @@ function initApp() {
 
   if (window.location.hash) {
     const target = window.location.hash.slice(1);
-    if (document.getElementById(target)) {
+    const link = Array.from(sectionLinks).find((l) => l.dataset.target === target);
+    if (document.getElementById(target) && link && !link.classList.contains('d-none')) {
       switchSection(target);
       return;
     }
   }
 
-  if (sections.length && !Array.from(sections).some((section) => section.classList.contains('active'))) {
-    switchSection('dashboard');
+  const fallback = firstAllowedSection();
+  if (fallback) {
+    switchSection(fallback);
+  } else {
+    sections.forEach((section) => section.classList.remove('active'));
+    showToast('Tu rol no tiene acceso a ningún módulo. Contacta al administrador.', 'warning');
   }
 }
 

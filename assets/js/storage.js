@@ -32,8 +32,8 @@ const sampleData = {
     { id: 'proyecto-2', nombre: 'Proyecto Norte', descripcion: 'Proyecto de supervisión ambiental', cliente: 'Cliente B', ubicacion: 'Zona Norte', fechaInicio: '2026-03-15', fechaFin: '2026-10-15', estado: 'Activo', responsable: 'Coordinador B' }
   ],
   roles: [
-    { nombre: 'admin', descripcion: 'Administrador', permisos: { puedeVerTodo: true, puedeGestionarPlantillas: true, puedeEditarInformes: true, puedeFinalizar: true, puedeGestionarUsuarios: true, puedeAsignarInformes: true } },
-    { nombre: 'editor', descripcion: 'Editor', permisos: { puedeVerTodo: false, puedeGestionarPlantillas: false, puedeEditarInformes: true, puedeFinalizar: true, puedeGestionarUsuarios: false, puedeAsignarInformes: false } }
+    { nombre: 'admin', descripcion: 'Administrador', permisos: { accederDashboard: true, accederProyectos: true, accederPlantillas: true, accederInformes: true, accederEquipo: true, accederConfiguracion: true } },
+    { nombre: 'editor', descripcion: 'Editor', permisos: { accederDashboard: true, accederProyectos: true, accederPlantillas: true, accederInformes: true, accederEquipo: false, accederConfiguracion: false } }
   ],
   plantillas: [
     {
@@ -41,7 +41,7 @@ const sampleData = {
       nombre: 'Informe Ambiental',
       descripcion: 'Plantilla para informes ambientales',
       proyectos: ['proyecto-1', 'proyecto-2'],
-      portada: { logoUrl: '', imagenPrincipalUrl: '', cliente: '', autor: '', institucion: '', textoLibre: '' },
+      portada: { logoData: '', logoAncho: 150, logoAlto: 150, imagenPrincipalData: '', imagenPrincipalAncho: 500, imagenPrincipalAlto: 300, cliente: '', autor: '', institucion: '', textoLibre: '' },
       secciones: [
         { id: 'sec1', tipo: 'texto', titulo: 'Introducción' },
         { id: 'sec2', tipo: 'tabla', titulo: 'Resultados' },

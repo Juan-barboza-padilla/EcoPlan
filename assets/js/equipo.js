@@ -35,6 +35,7 @@ function renderUsers(filter = '', role = 'all') {
       <td>
         <button class="btn btn-sm btn-outline-primary me-1" onclick="editUsuario('${user.id}')">Editar</button>
         <button class="btn btn-sm btn-outline-secondary me-1" onclick="toggleUsuarioStatus('${user.id}')">${user.estado === 'desactivado' ? 'Activar' : 'Desactivar'}</button>
+        <button class="btn btn-sm btn-outline-danger ms-1" onclick="deleteUser('${user.id}')">Eliminar</button>
       </td>
     </tr>`).join('') || '<tr><td colspan="6" class="text-muted">No se encontraron usuarios.</td></tr>';
 }
@@ -91,6 +92,21 @@ function openUserModal(usuario = null) {
   modalContainer.querySelector('#userModal').addEventListener('hidden.bs.modal', () => modalContainer.remove());
 }
 
+const MENU_PERMISSIONS = [
+  { key: 'accederDashboard', label: 'Dashboard', icon: '📊' },
+  { key: 'accederProyectos', label: 'Proyectos', icon: '🗂️' },
+  { key: 'accederPlantillas', label: 'Plantillas', icon: '📄' },
+  { key: 'accederInformes', label: 'Informes', icon: '📝' },
+  { key: 'accederEquipo', label: 'Equipo', icon: '👥' },
+  { key: 'accederConfiguracion', label: 'Configuración', icon: '⚙️' }
+];
+
+function formatRolePermissions(permisos = {}) {
+  const granted = MENU_PERMISSIONS.filter((p) => permisos[p.key]);
+  if (!granted.length) return 'Sin acceso';
+  return granted.map((p) => `${p.icon} ${p.label}`).join(', ');
+}
+
 function renderRoles() {
   const tbody = document.querySelector('#rolesTable tbody');
   if (!tbody) return;
@@ -99,15 +115,21 @@ function renderRoles() {
     <tr>
       <td>${role.nombre}</td>
       <td>${role.descripcion || '-'}</td>
-      <td>${Object.keys(role.permisos || {}).filter((perm) => role.permisos[perm]).join(', ') || 'Sin permisos'}</td>
+      <td>${formatRolePermissions(role.permisos)}</td>
       <td>
         <button class="btn btn-sm btn-outline-primary me-1" onclick="editRole('${role.nombre}')">Editar</button>
+        <button class="btn btn-sm btn-outline-danger ms-1" onclick="deleteRole('${role.nombre}')">Eliminar</button>
       </td>
     </tr>`).join('') || '<tr><td colspan="4" class="text-muted">No hay roles definidos.</td></tr>';
 }
 
 function openRoleModal(role = null) {
-  const permisos = role?.permisos || { puedeVerTodo: false, puedeGestionarPlantillas: false, puedeEditarInformes: false, puedeFinalizar: false, puedeGestionarUsuarios: false, puedeAsignarInformes: false };
+  const permisos = role?.permisos || {};
+  const checksHtml = MENU_PERMISSIONS.map((perm) => `
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" id="perm-${perm.key}" data-perm-key="${perm.key}" ${permisos[perm.key] ? 'checked' : ''}>
+      <label class="form-check-label" for="perm-${perm.key}">${perm.icon} ${perm.label}</label>
+    </div>`).join('');
   const modalHtml = `
     <div class="modal fade" id="roleModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
@@ -117,13 +139,8 @@ function openRoleModal(role = null) {
             <form id="roleForm" class="needs-validation" novalidate>
               <div class="mb-3"><label class="form-label">Nombre del rol</label><input id="roleNombre" type="text" class="form-control" required value="${role?.nombre || ''}" ${role ? 'readonly' : ''} /></div>
               <div class="mb-3"><label class="form-label">Descripción</label><input id="roleDescripcion" type="text" class="form-control" value="${role?.descripcion || ''}" /></div>
-              <div class="mb-3"><label class="form-label">Permisos</label>
-                <div class="form-check"><input class="form-check-input" type="checkbox" id="permVerTodo" ${permisos.puedeVerTodo ? 'checked' : ''}><label class="form-check-label" for="permVerTodo">Ver todo</label></div>
-                <div class="form-check"><input class="form-check-input" type="checkbox" id="permGestionarPlantillas" ${permisos.puedeGestionarPlantillas ? 'checked' : ''}><label class="form-check-label" for="permGestionarPlantillas">Gestionar plantillas</label></div>
-                <div class="form-check"><input class="form-check-input" type="checkbox" id="permEditarInformes" ${permisos.puedeEditarInformes ? 'checked' : ''}><label class="form-check-label" for="permEditarInformes">Editar informes</label></div>
-                <div class="form-check"><input class="form-check-input" type="checkbox" id="permFinalizar" ${permisos.puedeFinalizar ? 'checked' : ''}><label class="form-check-label" for="permFinalizar">Finalizar informes</label></div>
-                <div class="form-check"><input class="form-check-input" type="checkbox" id="permGestionarUsuarios" ${permisos.puedeGestionarUsuarios ? 'checked' : ''}><label class="form-check-label" for="permGestionarUsuarios">Gestionar usuarios</label></div>
-                <div class="form-check"><input class="form-check-input" type="checkbox" id="permAsignarInformes" ${permisos.puedeAsignarInformes ? 'checked' : ''}><label class="form-check-label" for="permAsignarInformes">Asignar informes</label></div>
+              <div class="mb-3"><label class="form-label">Acceso a módulos del menú</label>
+                ${checksHtml}
               </div>
             </form>
           </div>
@@ -143,17 +160,14 @@ function openRoleModal(role = null) {
       return;
     }
     const roles = getData(STORAGE_KEYS.roles);
+    const permisosObj = {};
+    MENU_PERMISSIONS.forEach((perm) => {
+      permisosObj[perm.key] = modalContainer.querySelector(`#perm-${perm.key}`).checked;
+    });
     const newRole = {
       nombre: modalContainer.querySelector('#roleNombre').value.trim(),
       descripcion: modalContainer.querySelector('#roleDescripcion').value.trim(),
-      permisos: {
-        puedeVerTodo: modalContainer.querySelector('#permVerTodo').checked,
-        puedeGestionarPlantillas: modalContainer.querySelector('#permGestionarPlantillas').checked,
-        puedeEditarInformes: modalContainer.querySelector('#permEditarInformes').checked,
-        puedeFinalizar: modalContainer.querySelector('#permFinalizar').checked,
-        puedeGestionarUsuarios: modalContainer.querySelector('#permGestionarUsuarios').checked,
-        puedeAsignarInformes: modalContainer.querySelector('#permAsignarInformes').checked
-      }
+      permisos: permisosObj
     };
     const existingIndex = roles.findIndex((item) => item.nombre === newRole.nombre);
     if (existingIndex >= 0) roles[existingIndex] = newRole;
@@ -172,6 +186,50 @@ function editRole(nombre) {
   const roles = getData(STORAGE_KEYS.roles);
   const role = roles.find((item) => item.nombre === nombre);
   if (role) openRoleModal(role);
+}
+
+function editUsuario(id) {
+  const usuarios = getData(STORAGE_KEYS.usuarios);
+  const usuario = usuarios.find((u) => String(u.id) === String(id));
+  if (usuario) openUserModal(usuario);
+}
+
+function toggleUsuarioStatus(id) {
+  const usuarios = getData(STORAGE_KEYS.usuarios);
+  const index = usuarios.findIndex((u) => String(u.id) === String(id));
+  if (index === -1) return;
+  usuarios[index].estado = usuarios[index].estado === 'desactivado' ? 'activo' : 'desactivado';
+  saveData(STORAGE_KEYS.usuarios, usuarios);
+  renderUsers(document.getElementById('searchUsers')?.value || '', document.getElementById('filterUserRole')?.value || 'all');
+}
+
+function deleteUser(id) {
+  const confirmed = confirm('¿Confirmar eliminación del usuario? Esta acción no se puede deshacer.');
+  if (!confirmed) return;
+  const usuarios = getData(STORAGE_KEYS.usuarios);
+  const index = usuarios.findIndex((u) => String(u.id) === String(id));
+  if (index === -1) { showToast('Usuario no encontrado', 'warning'); return; }
+  usuarios.splice(index,1);
+  saveData(STORAGE_KEYS.usuarios, usuarios);
+  showToast('Usuario eliminado', 'success');
+  renderUsers(document.getElementById('searchUsers')?.value || '', document.getElementById('filterUserRole')?.value || 'all');
+}
+
+function deleteRole(nombre) {
+  const confirmed = confirm('¿Confirmar eliminación del rol? Los usuarios con este rol quedarán sin rol.');
+  if (!confirmed) return;
+  const roles = getData(STORAGE_KEYS.roles);
+  const index = roles.findIndex((r) => r.nombre === nombre);
+  if (index === -1) { showToast('Rol no encontrado', 'warning'); return; }
+  roles.splice(index,1);
+  saveData(STORAGE_KEYS.roles, roles);
+  // Actualizar usuarios que tenían este rol
+  const usuarios = getData(STORAGE_KEYS.usuarios).map((u) => (u.rol === nombre ? { ...u, rol: '' } : u));
+  saveData(STORAGE_KEYS.usuarios, usuarios);
+  populateRoleFilter();
+  renderRoles();
+  renderUsers(document.getElementById('searchUsers')?.value || '', document.getElementById('filterUserRole')?.value || 'all');
+  showToast('Rol eliminado', 'success');
 }
 
 function initEquipoModule() {

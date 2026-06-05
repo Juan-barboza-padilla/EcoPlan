@@ -3,24 +3,24 @@
     "nombre": "admin",
     "descripcion": "Administrador",
     "permisos": {
-      "puedeVerTodo": true,
-      "puedeGestionarPlantillas": true,
-      "puedeEditarInformes": true,
-      "puedeFinalizar": true,
-      "puedeGestionarUsuarios": true,
-      "puedeAsignarInformes": true
+      "accederDashboard": true,
+      "accederProyectos": true,
+      "accederPlantillas": true,
+      "accederInformes": true,
+      "accederEquipo": true,
+      "accederConfiguracion": true
     }
   },
   {
     "nombre": "editor",
     "descripcion": "Editor",
     "permisos": {
-      "puedeVerTodo": false,
-      "puedeGestionarPlantillas": false,
-      "puedeEditarInformes": true,
-      "puedeFinalizar": true,
-      "puedeGestionarUsuarios": false,
-      "puedeAsignarInformes": false
+      "accederDashboard": true,
+      "accederProyectos": true,
+      "accederPlantillas": true,
+      "accederInformes": true,
+      "accederEquipo": false,
+      "accederConfiguracion": false
     }
   }
 ]

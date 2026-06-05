@@ -4,13 +4,13 @@ function renderProyectos(filter = '') {
   const proyectos = getData(STORAGE_KEYS.proyectos);
   const filtered = proyectos.filter((item) => [item.nombre, item.cliente, item.ubicacion, item.responsable, item.estado].some((value) => value.toLowerCase().includes(filter.toLowerCase())));
   tbody.innerHTML = filtered.map((proyecto) => `
-    <tr>
+    <tr class="project-row" style="cursor: pointer;" onclick="openInformesForProject('${proyecto.id}')" title="Ver informes de este proyecto">
       <td>${proyecto.nombre}</td>
       <td>${proyecto.cliente}</td>
       <td>${proyecto.ubicacion}</td>
       <td>${proyecto.estado}</td>
       <td>${proyecto.responsable}</td>
-      <td>
+      <td onclick="event.stopPropagation()">
         <button class="btn btn-sm btn-outline-primary me-1" onclick="editProyecto('${proyecto.id}')">Editar</button>
         <button class="btn btn-sm btn-outline-danger" onclick="deleteProyecto('${proyecto.id}')">Eliminar</button>
       </td>
@@ -99,6 +99,28 @@ function initProyectosModule() {
   renderProyectos();
   document.getElementById('openProyectoForm').addEventListener('click', () => openProyectoModal());
   document.getElementById('searchProyectos').addEventListener('input', (event) => renderProyectos(event.target.value));
+}
+
+function openInformesForProject(projectId) {
+  if (typeof switchSection === 'function') {
+    switchSection('informes');
+  } else {
+    const link = document.querySelector('[data-target="informes"]');
+    if (link) link.click();
+  }
+  const search = document.getElementById('searchReports');
+  const statusFilter = document.getElementById('filterReportStatus');
+  const templateFilter = document.getElementById('filterReportTemplate');
+  const projectFilter = document.getElementById('filterReportProject');
+  if (search) search.value = '';
+  if (statusFilter) statusFilter.value = 'all';
+  if (templateFilter) templateFilter.value = 'all';
+  if (projectFilter) {
+    projectFilter.value = projectId;
+    projectFilter.dispatchEvent(new Event('change'));
+  } else if (typeof renderReports === 'function') {
+    renderReports('', 'all', 'all', projectId);
+  }
 }
 
 document.addEventListener('DOMContentLoaded', initProyectosModule);
